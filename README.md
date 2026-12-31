@@ -11,6 +11,12 @@ Open the deployed site (or local Pages dev) and hit **START**.
 - **Arcade** — three levels: Sunset Coast (2.0 km), Desert Run (2.6 km), Neon Night (3.2 km)
 - **Endless** — ride until you wreck
 
+### Features
+
+- Power-ups from **600 m**, then about every **550 m**: health, boost, shield, Power Fist, armour, score surge, overdrive, and Second Wind
+- Stepped throttle, rival AI, and road layout tuned for the current Snow build
+- End-of-run **name entry** posts to the shared leaderboard (same UI as the game; no second popup)
+
 ### Controls
 
 - **Touch:** on-screen LEFT/RIGHT, steering slider, HIT, GAS/BRAKE
@@ -18,15 +24,15 @@ Open the deployed site (or local Pages dev) and hit **START**.
 - **Mouse:** move to steer, click to hit
 - Fullscreen toggle in the HUD; phone-playable with large touch targets
 
-When a run ends (finish or wreck), you can submit a **name + score** to the public leaderboard (no accounts).
+When a run ends (finish or wreck), enter a **name** once — scores go to `POST /api/scores` and the board loads from `GET /api/scores`, with a session-only fallback if the API is offline.
 
 ## Repo layout
 
 | Path | Purpose |
 |------|---------|
 | `public/` | Static site (game + headers). **Pages output directory.** |
-| `public/index.html` | Self-contained game (inlined engine/assets) + end-of-run leaderboard UI hook |
-| `public/leaderboard.js` | Client fetch/submit for `/api/scores` |
+| `public/index.html` | Self-contained Snow game build (inlined engine/assets) + minimal API hooks |
+| `public/leaderboard.js` | Wires the game’s name-entry UI to `/api/scores` |
 | `public/_headers` | CSP, nosniff, frame denial, referrer policy |
 | `functions/api/scores.js` | Pages Function — GET/POST leaderboard |
 | `migrations/0001_init.sql` | D1 schema for `scores` |
@@ -45,6 +51,8 @@ Do not commit real Cloudflare account/resource IDs.
 Schema file: **`migrations/0001_init.sql`**
 
 Table: `scores (id, name, mode, level, score, distance_km, created_at, ip_hash)` with indexes for leaderboard queries and rate limiting. Only a **hashed** client IP is stored (never the raw IP).
+
+No schema change is required for the Snow build integration.
 
 Apply to your remote D1 (from a machine logged into Wrangler), after creating the DB and noting its name:
 
@@ -79,7 +87,7 @@ Server-side checks: trimmed name length 1–16, control characters stripped, mod
 
 ### Game integration
 
-The game’s `endGame(finished)` (modes `over` / `finish`) already fills `#endOverlay`. A small hook calls `window.__asphaltOnRunEnd({ score, distanceKm, mode, level, finished, ko })` after that overlay is scheduled. `leaderboard.js` owns the form and board; gameplay is unchanged.
+The Snow build’s `endGame(finished)` shows `#endOverlay` with the built-in name form and tables. A small hook calls `window.__asphaltOnRunEnd({ score, distanceKm, mode, level, finished, ko })`. `leaderboard.js` wraps `submitScore` / `applyLevel` so that one form posts to the API and the same tables show remote top scores (session fallback if the API fails).
 
 ## Free tier
 
