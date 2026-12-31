@@ -1,0 +1,10 @@
+# Local development helpers only.
+# Do NOT put real Cloudflare account or resource IDs here.
+# Do NOT set pages_build_output_dir — production Pages bindings come from the dashboard.
+name = "asphalt-brawl"
+compatibility_date = "2025-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "asphalt-brawl"
+database_id = "00000000-0000-0000-0000-000000000000"
